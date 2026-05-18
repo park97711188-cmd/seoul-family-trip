@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>가족 여행 일정표 GUI</title>
+    <style>
+        :root {
+            --primary-color: #1a365d;
+            --secondary-color: #2b6cb0;
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-main: #1a202c;
+            --text-sub: #4a5568;
+            --accent-color: #e53e3e;
+            --time-color: #3182ce;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: #cbd5e0;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        /* 스마트폰/웹앱 GUI 컨테이너 */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        /* 상단 헤더 */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 24px 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* 탭 내비게이션 */
+        .tab-bar {
+            display: flex;
+            background-color: white;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 86px;
+            z-index: 9;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 16px 0;
+            text-align: center;
+            border: none;
+            background: none;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #a0aec0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: var(--time-color);
+            border-bottom: 3px solid var(--time-color);
+        }
+
+        /* 콘텐츠 영역 */
+        .content-section {
+            flex: 1;
+            padding: 20px 16px;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 요약 인포 박스 */
+        .info-box {
+            background: #ebf8ff;
+            border-left: 5px solid var(--time-color);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+            font-size: 0.95rem;
+            color: #2b6cb0;
+            line-height: 1.6;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .info-box strong {
+            color: var(--primary-color);
+        }
+
+        /* 일정 카드 UI */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* 카드 내 사진 영역 */
+        .card-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background-color: #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .time-badge {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--time-color);
+            margin-bottom: 8px;
+            display: inline-block;
+            background-color: #ebf8ff;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+        
+        .card.dinner .time-badge {
+            color: var(--accent-color);
+            background-color: #fff5f5;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 10px;
+            letter-spacing: -0.3px;
+        }
+
+        .card-desc {
+            font-size: 0.95rem;
+            color: var(--text-sub);
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        /* 지도 버튼 */
+        .map-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f7fafc;
+            color: #4a5568;
+            text-decoration: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            border: 1px solid #cbd5e0;
+            width: 100%;
+        }
+
+        .map-btn:hover {
+            background-color: #e2e8f0;
+        }
+
+        .map-btn:active {
+            transform: scale(0.98);
+        }
+
+        .map-icon {
+            margin-right: 8px;
+            font-size: 1.1rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>가족 서울 여행 일정표</h1>
+        <p>2026.05.23 (토) ~ 05.25 (월) | 2박 3일</p>
+    </header>
+
+    <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab(0)">1일차</button>
+        <button class="tab-btn" onclick="switchTab(1)">2일차</button>
+        <button class="tab-btn" onclick="switchTab(2)">3일차</button>
+    </div>
+
+    <!-- ================= 1일차 콘텐츠 ================= -->
+    <div id="day0" class="content-section active">
+        <div class="info-box">
+            🏠 <strong>숙소:</strong> 롯데호텔 월드 (기예약)<br>
+            🍴 <strong>만찬:</strong> 롯데호텔 라세느 (17:00 기예약)
+        </div>
+
+        <div class="card">
+            <!-- 실제 롯데월드타워 사진 -->
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Lotte_World_Tower_In_Jamsil_(144738473).jpeg?width=600" alt="롯데월드타워 전경" class="card-img">
+            <div class="card-body">
+                <span class="time-badge">14:00 - 15:30</span>
+                <div class="card-title">시그니엘 서울 '더 라운지' 티타임</div>
+                <div class="card-desc">롯데월드타워 79층에서 탁 트인 스카이뷰를 감상하며 여유로운 커피 타임으로 여행을 시작합니다.</div>
+                <a href="https://www.google.com/maps/search/?api=1&query=시그니엘+서울+더+라운지" target="_blank" class="map-btn">
+                    <span class="map-icon">📍</span> 지도에서 보기
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <!-- 실제 석촌호수 방면 사진 -->
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Lotte_World_Tower_at_sunset.jpg?width=600" alt="석촌호수 산책로" class="card-img">
+            <div class="card-body">
+                <span class="time-badge">15:30 - 17:00</span>
+                <div class="card-title">롯데호텔 월드 체크인 & 석촌호수 산책</div>
+                <div class="card-desc">호텔 체크인 후 객실에 짐을 풀고, 저녁 식사 전까지 석촌호수 산책로를 가볍게 거닐며 휴식을 취합니다.</div>
+                <a href="https://www.google.com/maps/search/?api=1&query=롯데호텔+월드" target="_blank" class="map-btn">
+                    <span class="map-icon">📍</span> 숙소 위치 확인
+                </a>
+            </div>
+        </div>
+
+        <div class="card dinner">
+            <!-- 호텔 뷔페 이미지 -->
+            <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=600&auto=format&fit=crop" alt="라세느 만찬 (연출)" class="card-img">
+            <div class="card-body">
+                <span class="time-badge">17:00 ~</span>
+                <div class="card-title">롯데호텔 라세느 만찬</div>
+                <div class="card-desc">최상급 호텔 뷔페에서 가족들과 함께하는 풍성하고 품격 있는 여행 첫날의 만찬입니다.</div>
+                <a href="https://www.google.com/maps/search/?api=1&query=롯데호텔+월드+라세느" target="_blank" class="map-btn">
+                    <span class="map-icon">📍</span> 레스토랑 위치 확인
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 2일차 콘텐츠 ================= -->
+    <div id="day1" class="content-section">
+        <div class="info-box">
+            🏠 <strong>숙소:</strong> 오라카이 대학로 호텔 (추천)<br>
+            🎭 <strong>문화:</strong> 연극 '뷰티풀 라이프' 관람
+        </div>
+
+        <div class="card">
+            <!-- 실제 대학로 거리 사진 -->
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Seoul_daehangno.JPG?width=600" alt="대학로 거리" class="card-img">
+            <div class="card-body">
+                <span class="time-badge">10:30 - 12:00</span>
+                <div class="card-title">잠실 출발 ➔ 대학로 이동</div>
+                <div class="card-desc">롯데호텔 체크아웃 후 종로구 대학로로 이동합니다. 오라카이 대학로 호텔에 방문하여 프리체크인 및 짐 보관을 진행합니다.</div>
+                <a href="https://www.google.com/maps/search/?api=1&query=오라카이+대학로+호텔" target="_blank" class="map-btn">
+                    <span class="map-icon">📍</span> 대학로 숙소 위치
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <!-- 실제 광장시장 사진 -->
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Gwangjang_Market,_Seoul_02.jpg?width=600" alt="광장시장 내부" class="card-img">
+            <div class="card-body">
+                <span class="time-badge">12:00 - 13:30</span>
+                <div class="card-title">광장시장 투어 또는 닭한마리 (점심)</div>
+                <div class="card-desc">광장시장에서 미쉐린 가이드 '부촌육회'를 맛보거나, 종로 '진옥화할매원조닭한마리'에서 깊은 맛의 점심을 즐깁니다.</div>
+                <div class="btn-group">
+                    <a href="https://www.google.com/maps/search/?api=1&query=광장시장" target="_blank" class="map-btn" style="flex: 1;">
+                        <span class="map-icon">📍</span> 광장시장
+                    </a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=진옥화할매원조닭한마리" target="_blank" class="map-btn" style="flex: 1;">
+                        <span class="map-icon">📍</span> 닭한마리
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <!-- 소극장 연출 이미지 -->
+            <img src="https://images.unsplash.com/photo-1507676184212-d0c30a525fdf?q=80&w=600&auto=format&fit=crop" alt="소극장 연극" class="card-img">
+            <div class="card-body">
+                <span class="time-badge">14:00 - 16:00</span>
+                <div class="card-title">연극 '뷰티풀 라이프' 관람</div>
+                <div class="card-desc">성인 가족 모두가 깊이 공감하고 웃고 울 수 있는 완성도 높은 휴먼 드라마 연극을 관람하며 특별한 추억을 쌓습니다.</div>
+                <a href="https://www.google.com/maps/search/?api=1&query=대학로+바탕골소극장" target="_blank" class="map-btn">
+                    <span class="map-icon">📍</span> 바탕골소극장 위치
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <!-- 실제 마로니에 공원 사진 -->
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/%EB%A7%88%EB%A1%9C%EB%8B%88%EC%97%90%EA%B3%B5%EC%9B%90.jpg?width=600" alt="마로니에 공원" class="card-img">
+            <div class="card-body">
+                <span class="time-badge">16:00 - 17:30</span>
+                <div class="card-title">마로니에 공원 & 이화벽화마을 산책</div>
+                <div class="card-desc">연극의 여운을 나누며 대학로의 상징인 마로니에 공원과 고즈넉한 이화벽화마을을 여유롭게 거닙니다.</div>
+                <a href="https://www.google.com/maps/search/?api=1&query=대학로+마로니에공원" target="_blank" class="map-btn">
+                    <span class="map-icon">📍</span> 공원 위치 확인
+                </a>
+            </div>
+        </div>
+
+        <div class="card dinner">
+            <!-- 한식 연출 이미지 -->
+            <img src="https://images.unsplash.com/photo-1583224964978-2257b9606551?q=80&w=600&auto=format&fit=crop" alt="대학로 정통 한식" class="card-img">
+            <div class="card-body">
+                <span class="time-badge">17:30 - 19:00</span>
+                <div class="card-title">대학로 정통 한식 (저녁)</div>
+                <div class="card-desc">깔끔한 구이 전문점 '서울집' 또는 인근 정갈한 한정식당에서 가족 모두 편안하게 즐길 수 있는 식사 후 호텔에 입실합니다.</div>
+                <a href="https://www.google.com/maps/search/?api=1&query=대학로+서울집" target="_blank" class="map-btn">
+                    <span class="map-icon">📍</span> 식당 위치 확인
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 3일차 콘텐츠 ================= -->
+    <div id="day2" class="content-section">
+        <div class="info-box">
+            🌳 <strong>테마:</strong> 고궁 산책과 북촌에서의 여행 마무리
+        </div>
+
+        <div class="card">
+            <!-- 실제 창경궁 전경 사진 -->
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Changgyeonggung_Palace_view_2.jpg?width=600" alt="창경궁 통명전 방면" class="card-img">
+            <div class="card-body">
+                <span class="time-badge">10:00 - 12:00</span>
+                <div class="card-title">창경궁 아침 산책</div>
+                <div class="card-desc">숙소 맞은편에 위치한 창경궁으로 입장합니다. 대온실과 춘당지 연못을 따라 고즈넉한 도심 속 아침 공기를 마시며 걷습니다.</div>
+                <a href="https://www.google.com/maps/search/?api=1&query=창경궁+대온실" target="_blank" class="map-btn">
+                    <span class="map-icon">📍</span> 창경궁 지도 보기
+                </a>
+            </div>
+        </div>
+
+        <div class="card dinner">
+            <!-- 실제 북촌 한옥마을 사진 -->
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/2018_Bukchon_Hanok_village.jpg?width=600" alt="북촌 한옥마을 골목길" class="card-img">
+            <div class="card-body">
+                <span class="time-badge">12:00 - 13:30</span>
+                <div class="card-title">안국역/북촌 한식 마무리 (점심)</div>
+                <div class="card-desc">창경궁 관람 후 안국역 인근으로 이동하여 북촌의 정취를 느끼며 정갈한 한식 반상으로 여행의 마지막 식사를 만끽합니다.</div>
+                <a href="https://www.google.com/maps/search/?api=1&query=안국역" target="_blank" class="map-btn">
+                    <span class="map-icon">📍</span> 안국역 주변 보기
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1494515843206-f3117d3f51b7?q=80&w=600&auto=format&fit=crop" alt="귀가" class="card-img">
+            <div class="card-body">
+                <span class="time-badge">14:00 ~</span>
+                <div class="card-title">일정 종료 및 복귀</div>
+                <div class="card-desc">가족들과의 즐거웠던 2박 3일 서울 여행 일정을 만족스럽게 마무리하고 안전하게 귀가 길에 오릅니다.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(index) {
+        const tabs = document.querySelectorAll('.tab-btn');
+        const contents = document.querySelectorAll('.content-section');
+        
+        tabs.forEach(tab => tab.classList.remove('active'));
+        contents.forEach(content => content.classList.remove('active'));
+        
+        tabs[index].classList.add('active');
+        document.getElementById('day' + index).classList.add('active');
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
